@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+
+{% block title %}Security Planner - Comprehensive Security Assessment & Planning{% endblock %}
+
+{% block content %}
+<div class="hero-section bg-gradient text-white rounded p-5 mb-5">
+    <div class="row align-items-center">
+        <div class="col-lg-6">
+            <h1 class="display-4 fw-bold mb-4">Security Planner</h1>
+            <p class="lead mb-4">
+                Empower your organization with comprehensive security assessments, strategic planning,
+                and compliance tracking based on industry best practices.
+            </p>
+            <div class="d-flex gap-3">
+                {% if current_user.is_authenticated %}
+                    <a href="{{ url_for('main.dashboard') }}" class="btn btn-light btn-lg">
+                        <i class="fas fa-tachometer-alt me-2"></i>Go to Dashboard
+                    </a>
+                {% else %}
+                    <a href="{{ url_for('auth.register') }}" class="btn btn-light btn-lg">
+                        <i class="fas fa-user-plus me-2"></i>Get Started
+                    </a>
+                    <a href="{{ url_for('auth.login') }}" class="btn btn-outline-light btn-lg">
+                        <i class="fas fa-sign-in-alt me-2"></i>Login
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="text-center">
+                <i class="fas fa-shield-alt display-1"></i>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mb-5">
+    <div class="col-lg-4 mb-4">
+        <div class="card h-100 shadow-sm">
+            <div class="card-body text-center">
+                <i class="fas fa-clipboard-check text-primary mb-3" style="font-size: 3rem;"></i>
+                <h5 class="card-title">Security Assessments</h5>
+                <p class="card-text">
+                    Conduct comprehensive security assessments using NIST CSF, CIS Controls, and ISO 27001 frameworks.
+                </p>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4 mb-4">
+        <div class="card h-100 shadow-sm">
+            <div class="card-body text-center">
+                <i class="fas fa-tasks text-success mb-3" style="font-size: 3rem;"></i>
+                <h5 class="card-title">Implementation Planning</h5>
+                <p class="card-text">
+                    Create detailed security implementation plans with timelines, budgets, and actionable steps.
+                </p>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4 mb-4">
+        <div class="card h-100 shadow-sm">
+            <div class="card-body text-center">
+                <i class="fas fa-chart-line text-warning mb-3" style="font-size: 3rem;"></i>
+                <h5 class="card-title">Progress Tracking</h5>
+                <p class="card-text">
+                    Monitor your security improvement journey with real-time progress tracking and comprehensive reporting.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-6 mb-4">
+        <h3>Key Features</h3>
+        <ul class="list-unstyled">
+            <li class="mb-2">
+                <i class="fas fa-check-circle text-success me-2"></i>
+                <strong>Framework Integration:</strong> NIST CSF, CIS Controls, ISO 27001
+            </li>
+            <li class="mb-2">
+                <i class="fas fa-check-circle text-success me-2"></i>
+                <strong>Risk Assessment:</strong> Comprehensive risk evaluation and mitigation planning
+            </li>
+            <li class="mb-2">
+                <i class="fas fa-check-circle text-success me-2"></i>
+                <strong>Best Practices Library:</strong> Industry-standard security controls and guidelines
+            </li>
+            <li class="mb-2">
+                <i class="fas fa-check-circle text-success me-2"></i>
+                <strong>Reporting Dashboard:</strong> Executive summaries and detailed technical reports
+            </li>
+            <li class="mb-2">
+                <i class="fas fa-check-circle text-success me-2"></i>
+                <strong>Compliance Tracking:</strong> Monitor regulatory compliance status
+            </li>
+        </ul>
+    </div>
+    <div class="col-lg-6 mb-4">
+        <h3>Security Frameworks Supported</h3>
+        <div class="d-flex align-items-center mb-3">
+            <i class="fas fa-shield-alt text-primary me-3" style="font-size: 2rem;"></i>
+            <div>
+                <h6 class="mb-1">NIST Cybersecurity Framework</h6>
+                <small class="text-muted">Identify, Protect, Detect, Respond, Recover</small>
+            </div>
+        </div>
+        <div class="d-flex align-items-center mb-3">
+            <i class="fas fa-lock text-success me-3" style="font-size: 2rem;"></i>
+            <div>
+                <h6 class="mb-1">CIS Controls</h6>
+                <small class="text-muted">Basic, Foundational, and Organizational Controls</small>
+            </div>
+        </div>
+        <div class="d-flex align-items-center">
+            <i class="fas fa-certificate text-warning me-3" style="font-size: 2rem;"></i>
+            <div>
+                <h6 class="mb-1">ISO 27001</h6>
+                <small class="text-muted">Information Security Management Systems</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="text-center mt-5">
+    <h3>Ready to Strengthen Your Security Posture?</h3>
+    <p class="lead text-muted">Join organizations using Security Planner to enhance their cybersecurity capabilities.</p>
+    {% if not current_user.is_authenticated %}
+        <a href="{{ url_for('auth.register') }}" class="btn btn-primary btn-lg">
+            <i class="fas fa-rocket me-2"></i>Start Your Security Journey
+        </a>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.hero-section {
+    background: linear-gradient(135deg, #007bff 0%, #0056b3 100%);
+}
+</style>
+{% endblock %}

@@ -1,0 +1,57 @@
+import os
+
+class Config:
+    SECRET_KEY = os.environ.get('SECRET_KEY') or 'dev-secret-key-change-in-production'
+    SQLALCHEMY_DATABASE_URI = os.environ.get('DATABASE_URL') or 'sqlite:///security_planner.db'
+    SQLALCHEMY_TRACK_MODIFICATIONS = False
+
+    # Security settings
+    UPLOAD_FOLDER = 'uploads'
+    MAX_CONTENT_LENGTH = 16 * 1024 * 1024  # 16MB max file size
+    ALLOWED_EXTENSIONS = {'txt', 'pdf', 'png', 'jpg', 'jpeg', 'gif', 'csv', 'json', 'yaml', 'yml'}
+
+    # Email settings for notifications
+    MAIL_SERVER = os.environ.get('MAIL_SERVER')
+    MAIL_PORT = int(os.environ.get('MAIL_PORT') or 587)
+    MAIL_USE_TLS = os.environ.get('MAIL_USE_TLS', 'true').lower() in ['true', 'on', '1']
+    MAIL_USERNAME = os.environ.get('MAIL_USERNAME')
+    MAIL_PASSWORD = os.environ.get('MAIL_PASSWORD')
+
+    # Security standards and compliance frameworks
+    SECURITY_FRAMEWORKS = {
+        'nist_csf': {
+            'name': 'NIST Cybersecurity Framework',
+            'version': '1.1',
+            'categories': ['identify', 'protect', 'detect', 'respond', 'recover']
+        },
+        'cis_controls': {
+            'name': 'CIS Controls',
+            'version': '8',
+            'categories': ['basic', 'foundational', 'organizational']
+        },
+        'iso_27001': {
+            'name': 'ISO 27001',
+            'version': '2022',
+            'categories': ['information_security_policies', 'organization_of_information_security', 'people_security', 'physical_security']
+        }
+    }
+
+class DevelopmentConfig(Config):
+    DEBUG = True
+    SQLALCHEMY_DATABASE_URI = os.environ.get('DEV_DATABASE_URL') or 'sqlite:///security_planner_dev.db'
+
+class ProductionConfig(Config):
+    DEBUG = False
+    SQLALCHEMY_DATABASE_URI = os.environ.get('DATABASE_URL') or 'sqlite:///security_planner_prod.db'
+
+class TestingConfig(Config):
+    TESTING = True
+    SQLALCHEMY_DATABASE_URI = 'sqlite:///:memory:'
+    WTF_CSRF_ENABLED = False
+
+config = {
+    'development': DevelopmentConfig,
+    'production': ProductionConfig,
+    'testing': TestingConfig,
+    'default': DevelopmentConfig
+}

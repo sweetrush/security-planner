@@ -1,0 +1,284 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Security Planner{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1>Security Dashboard</h1>
+    <div>
+        <span class="badge bg-success">Welcome back, {{ current_user.username }}!</span>
+    </div>
+</div>
+
+<!-- Statistics Cards -->
+<div class="row mb-4">
+    <div class="col-lg-3 col-md-6 mb-3">
+        <div class="card bg-primary text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h4 class="card-title">{{ assessment_count }}</h4>
+                        <p class="card-text">Assessments</p>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-clipboard-check fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-3 col-md-6 mb-3">
+        <div class="card bg-success text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h4 class="card-title">{{ plan_count }}</h4>
+                        <p class="card-text">Security Plans</p>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-tasks fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-3 col-md-6 mb-3">
+        <div class="card bg-warning text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h4 class="card-title">{{ active_assessments }}</h4>
+                        <p class="card-text">Active Assessments</p>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-spinner fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-3 col-md-6 mb-3">
+        <div class="card bg-info text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h4 class="card-title">{{ active_plans }}</h4>
+                        <p class="card-text">Active Plans</p>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-chart-line fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">Quick Actions</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-3 mb-2">
+                        <a href="{{ url_for('planner.new_assessment') }}" class="btn btn-outline-primary w-100">
+                            <i class="fas fa-plus me-2"></i>New Assessment
+                        </a>
+                    </div>
+                    <div class="col-md-3 mb-2">
+                        <a href="{{ url_for('planner.new_plan') }}" class="btn btn-outline-success w-100">
+                            <i class="fas fa-plus me-2"></i>New Security Plan
+                        </a>
+                    </div>
+                    <div class="col-md-3 mb-2">
+                        <a href="{{ url_for('planner.best_practices') }}" class="btn btn-outline-info w-100">
+                            <i class="fas fa-book me-2"></i>Best Practices
+                        </a>
+                    </div>
+                    <div class="col-md-3 mb-2">
+                        <a href="{{ url_for('main.reports') }}" class="btn btn-outline-warning w-100">
+                            <i class="fas fa-file-alt me-2"></i>Reports
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Recent Assessments -->
+    <div class="col-lg-6 mb-4">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="card-title mb-0">Recent Assessments</h5>
+                <a href="{{ url_for('main.assessments') }}" class="btn btn-sm btn-outline-primary">View All</a>
+            </div>
+            <div class="card-body">
+                {% if recent_assessments %}
+                    {% for assessment in recent_assessments %}
+                    <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+                        <div>
+                            <h6 class="mb-1">{{ assessment.name }}</h6>
+                            <small class="text-muted">{{ assessment.framework | upper }} • {{ assessment.organization_name }}</small>
+                        </div>
+                        <div class="text-end">
+                            {% if assessment.overall_score %}
+                                <span class="badge bg-{{ 'success' if assessment.overall_score >= 80 else 'warning' if assessment.overall_score >= 60 else 'danger' }}">
+                                    {{ "%.1f"|format(assessment.overall_score) }}%
+                                </span>
+                            {% endif %}
+                            <div>
+                                <small class="text-muted">{{ assessment.assessment_date.strftime('%m/%d/%Y') }}</small>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <p class="text-muted text-center">No assessments yet. <a href="{{ url_for('planner.new_assessment') }}">Create your first assessment</a>.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Plans -->
+    <div class="col-lg-6 mb-4">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="card-title mb-0">Recent Security Plans</h5>
+                <a href="{{ url_for('main.plans') }}" class="btn btn-sm btn-outline-success">View All</a>
+            </div>
+            <div class="card-body">
+                {% if recent_plans %}
+                    {% for plan in recent_plans %}
+                    <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+                        <div>
+                            <h6 class="mb-1">{{ plan.name }}</h6>
+                            <small class="text-muted">{{ plan.plan_type.title() }} • {{ plan.organization_name }}</small>
+                        </div>
+                        <div class="text-end">
+                            <span class="badge bg-{{ plan.status == 'completed' and 'success' or plan.status == 'in_progress' and 'warning' or 'secondary' }}">
+                                {{ plan.status.replace('_', ' ').title() }}
+                            </span>
+                            <div>
+                                <small class="text-muted">{{ plan.created_at.strftime('%m/%d/%Y') }}</small>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <p class="text-muted text-center">No security plans yet. <a href="{{ url_for('planner.new_plan') }}">Create your first plan</a>.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Reports -->
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="card-title mb-0">Recent Reports</h5>
+                <a href="{{ url_for('main.reports') }}" class="btn btn-sm btn-outline-warning">View All</a>
+            </div>
+            <div class="card-body">
+                {% if recent_reports %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Report Title</th>
+                                    <th>Type</th>
+                                    <th>Generated</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for report in recent_reports %}
+                                <tr>
+                                    <td>{{ report.title }}</td>
+                                    <td><span class="badge bg-info">{{ report.report_type.replace('_', ' ').title() }}</span></td>
+                                    <td>{{ report.generated_date.strftime('%m/%d/%Y %H:%M') }}</td>
+                                    <td>
+                                        <span class="badge bg-{{ report.get_status_color() }}">
+                                            {{ report.status.title() }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        {% if report.status == 'completed' and report.file_path %}
+                                            <a href="{{ url_for('static', filename=report.file_path) }}" class="btn btn-sm btn-outline-primary" download>
+                                                <i class="fas fa-download"></i>
+                                            </a>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <p class="text-muted text-center">No reports generated yet.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Security Score Overview -->
+{% if recent_assessments %}
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">Security Score Trend</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="securityScoreChart" height="100"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+{% if recent_assessments %}
+<script>
+// Security Score Chart
+const ctx = document.getElementById('securityScoreChart').getContext('2d');
+const securityScoreChart = new Chart(ctx, {
+    type: 'line',
+    data: {
+        labels: [{% for assessment in recent_assessments %}'{{ assessment.assessment_date.strftime('%m/%d') }}'{% if not loop.last %},{% endif %}{% endfor %}],
+        datasets: [{
+            label: 'Security Score',
+            data: [{% for assessment in recent_assessments %}{{ assessment.overall_score or 0 }}{% if not loop.last %},{% endif %}{% endfor %}],
+            borderColor: 'rgb(75, 192, 192)',
+            backgroundColor: 'rgba(75, 192, 192, 0.2)',
+            tension: 0.1
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: {
+            y: {
+                beginAtZero: true,
+                max: 100
+            }
+        },
+        plugins: {
+            legend: {
+                display: false
+            }
+        }
+    }
+});
+</script>
+{% endif %}
+{% endblock %}

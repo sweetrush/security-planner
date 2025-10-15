@@ -1,0 +1,374 @@
+{% extends "base.html" %}
+
+{% block title %}Best Practices - Security Planner{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1>Security Best Practices</h1>
+    <div>
+        <select class="form-select" id="frameworkSelect" onchange="updateFramework()">
+            <option value="nist_csf" {% if framework == 'nist_csf' %}selected{% endif %}>NIST Cybersecurity Framework</option>
+            <option value="cis_controls" {% if framework == 'cis_controls' %}selected{% endif %}>CIS Controls</option>
+        </select>
+    </div>
+</div>
+
+<!-- Framework Overview -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    {% if framework == 'nist_csf' %}
+                        <i class="fas fa-shield-alt me-2"></i>NIST Cybersecurity Framework
+                    {% elif framework == 'cis_controls' %}
+                        <i class="fas fa-lock me-2"></i>CIS Controls
+                    {% endif %}
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if framework == 'nist_csf' %}
+                    <p>The NIST Cybersecurity Framework provides a policy framework of computer security guidance for private sector organizations in the United States. It consists of five core functions:</p>
+                    <div class="row">
+                        <div class="col-md-2 text-center mb-3">
+                            <div class="p-3 bg-primary text-white rounded">
+                                <i class="fas fa-search fa-2x mb-2"></i>
+                                <h6>Identify</h6>
+                            </div>
+                        </div>
+                        <div class="col-md-2 text-center mb-3">
+                            <div class="p-3 bg-success text-white rounded">
+                                <i class="fas fa-shield-alt fa-2x mb-2"></i>
+                                <h6>Protect</h6>
+                            </div>
+                        </div>
+                        <div class="col-md-2 text-center mb-3">
+                            <div class="p-3 bg-warning text-white rounded">
+                                <i class="fas fa-exclamation-triangle fa-2x mb-2"></i>
+                                <h6>Detect</h6>
+                            </div>
+                        </div>
+                        <div class="col-md-2 text-center mb-3">
+                            <div class="p-3 bg-info text-white rounded">
+                                <i class="fas fa-tools fa-2x mb-2"></i>
+                                <h6>Respond</h6>
+                            </div>
+                        </div>
+                        <div class="col-md-2 text-center mb-3">
+                            <div class="p-3 bg-secondary text-white rounded">
+                                <i class="fas fa-redo fa-2x mb-2"></i>
+                                <h6>Recover</h6>
+                            </div>
+                        </div>
+                    </div>
+                {% elif framework == 'cis_controls' %}
+                    <p>The CIS Controls are a prioritized list of actions that collectively form a defense-in-depth set of best practices that mitigate the most common attacks against systems and networks.</p>
+                    <div class="row">
+                        <div class="col-md-4 text-center mb-3">
+                            <div class="p-3 bg-danger text-white rounded">
+                                <i class="fas fa-exclamation-circle fa-2x mb-2"></i>
+                                <h6>Basic Controls</h6>
+                                <p class="small mb-0">Essential for blocking known high-priority attack vectors</p>
+                            </div>
+                        </div>
+                        <div class="col-md-4 text-center mb-3">
+                            <div class="p-3 bg-warning text-white rounded">
+                                <i class="fas fa-shield-alt fa-2x mb-2"></i>
+                                <h6>Foundational Controls</h6>
+                                <p class="small mb-0">Technical best practices for cybersecurity</p>
+                            </div>
+                        </div>
+                        <div class="col-md-4 text-center mb-3">
+                            <div class="p-3 bg-info text-white rounded">
+                                <i class="fas fa-building fa-2x mb-2"></i>
+                                <h6>Organizational Controls</h6>
+                                <p class="small mb-0">People, process, and technology improvements</p>
+                            </div>
+                        </div>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Category Filter -->
+<div class="row mb-3">
+    <div class="col-12">
+        <div class="btn-group" role="group">
+            <button type="button" class="btn btn-outline-primary" onclick="filterCategory('all')">All Categories</button>
+            {% if framework == 'nist_csf' %}
+                <button type="button" class="btn btn-outline-primary" onclick="filterCategory('identify')">Identify</button>
+                <button type="button" class="btn btn-outline-primary" onclick="filterCategory('protect')">Protect</button>
+                <button type="button" class="btn btn-outline-primary" onclick="filterCategory('detect')">Detect</button>
+                <button type="button" class="btn btn-outline-primary" onclick="filterCategory('respond')">Respond</button>
+                <button type="button" class="btn btn-outline-primary" onclick="filterCategory('recover')">Recover</button>
+            {% elif framework == 'cis_controls' %}
+                <button type="button" class="btn btn-outline-primary" onclick="filterCategory('basic')">Basic</button>
+                <button type="button" class="btn btn-outline-primary" onclick="filterCategory('foundational')">Foundational</button>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Best Practices Cards -->
+<div id="bestPracticesContainer" class="row">
+    {% for category, controls in best_practices.items() %}
+        {% for control in controls %}
+            <div class="col-lg-6 mb-4 best-practice-card" data-category="{{ category }}">
+                <div class="card h-100">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <div>
+                            <span class="badge bg-primary">{{ control.control_id }}</span>
+                            <span class="badge bg-{{ 'danger' if control.priority == 'critical' else 'warning' if control.priority == 'high' else 'info' if control.priority == 'medium' else 'secondary' }}">
+                                {{ control.priority.title() }}
+                            </span>
+                        </div>
+                        <small>
+                            <i class="fas fa-clock me-1"></i>{{ control.estimated_hours }}h
+                        </small>
+                    </div>
+                    <div class="card-body">
+                        <h6 class="card-title">{{ control.title }}</h6>
+                        <p class="card-text text-muted">{{ control.description }}</p>
+
+                        <div class="implementation-guide mt-3">
+                            <strong>Implementation Guide:</strong>
+                            <pre class="mt-2 mb-0">{{ control.implementation_guide|trim }}</pre>
+                        </div>
+
+                        <div class="mt-3">
+                            <strong>Verification Method:</strong>
+                            <p class="mb-0">{{ control.verification }}</p>
+                        </div>
+
+                        {% if control.dependencies %}
+                            <div class="mt-3">
+                                <strong>Dependencies:</strong>
+                                <ul class="mb-0">
+                                    {% for dep in control.dependencies %}
+                                        <li><small>{{ dep }}</small></li>
+                                    {% endfor %}
+                                </ul>
+                            </div>
+                        {% endif %}
+                    </div>
+                    <div class="card-footer">
+                        <div class="btn-group w-100" role="group">
+                            <button type="button" class="btn btn-outline-primary btn-sm" onclick="addToAssessment('{{ control.control_id }}', '{{ framework }}')">
+                                <i class="fas fa-plus me-1"></i>Add to Assessment
+                            </button>
+                            <button type="button" class="btn btn-outline-success btn-sm" onclick="addToPlan('{{ control.control_id }}', '{{ framework }}')">
+                                <i class="fas fa-tasks me-1"></i>Add to Plan
+                            </button>
+                            <button type="button" class="btn btn-outline-info btn-sm" onclick="viewDetails('{{ control.control_id }}', '{{ framework }}')">
+                                <i class="fas fa-info-circle me-1"></i>Details
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    {% endfor %}
+</div>
+
+<!-- Implementation Roadmap -->
+<div class="row mt-5">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="card-title mb-0">Implementation Roadmap</h5>
+                <button type="button" class="btn btn-primary" onclick="generateRoadmap()">
+                    <i class="fas fa-route me-2"></i>Generate Roadmap
+                </button>
+            </div>
+            <div class="card-body">
+                <div id="roadmapContainer">
+                    <p class="text-muted text-center">Select controls and click "Generate Roadmap" to create an implementation plan.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+let selectedControls = [];
+let currentFramework = '{{ framework }}';
+
+function updateFramework() {
+    const select = document.getElementById('frameworkSelect');
+    const newFramework = select.value;
+    window.location.href = `/planner/best_practices?framework=${newFramework}`;
+}
+
+function filterCategory(category) {
+    const cards = document.querySelectorAll('.best-practice-card');
+
+    cards.forEach(card => {
+        if (category === 'all' || card.dataset.category === category) {
+            card.style.display = 'block';
+        } else {
+            card.style.display = 'none';
+        }
+    });
+}
+
+function addToAssessment(controlId, framework) {
+    // This would open a modal to select which assessment to add to
+    showNotification(`Add ${controlId} to assessment - Feature coming soon!`, 'info');
+}
+
+function addToPlan(controlId, framework) {
+    // This would open a modal to select which plan to add to
+    showNotification(`Add ${controlId} to security plan - Feature coming soon!`, 'info');
+}
+
+function viewDetails(controlId, framework) {
+    // This would open a detailed view modal
+    showNotification(`View details for ${controlId} - Feature coming soon!`, 'info');
+}
+
+function generateRoadmap() {
+    const selectedCards = document.querySelectorAll('.best-practice-card input[type="checkbox"]:checked');
+
+    if (selectedCards.length === 0) {
+        showNotification('Please select at least one control to generate a roadmap', 'warning');
+        return;
+    }
+
+    // Generate roadmap based on selected controls
+    generateRoadmapContent(selectedCards);
+}
+
+function generateRoadmapContent(selectedCards) {
+    const container = document.getElementById('roadmapContainer');
+
+    // This would be a more sophisticated roadmap generation based on dependencies and priorities
+    let roadmapHTML = '<div class="timeline">';
+
+    // Add phases based on priorities
+    const phases = [
+        { title: 'Phase 1: Critical Controls', priority: 'critical' },
+        { title: 'Phase 2: High Priority Controls', priority: 'high' },
+        { title: 'Phase 3: Medium Priority Controls', priority: 'medium' },
+        { title: 'Phase 4: Foundation Building', priority: 'low' }
+    ];
+
+    phases.forEach((phase, index) => {
+        const phaseControls = Array.from(selectedCards).filter(card => {
+            const priority = card.closest('.best-practice-card').querySelector('.badge').textContent.toLowerCase();
+            return priority.includes(phase.priority);
+        });
+
+        if (phaseControls.length > 0) {
+            const estimatedDays = phaseControls.length * 30; // Rough estimate
+            const startDate = new Date();
+            startDate.setDate(startDate.getDate() + (index * 90)); // 3 months per phase
+
+            roadmapHTML += `
+                <div class="timeline-item">
+                    <div class="card">
+                        <div class="card-header">
+                            <h6 class="mb-0">${phase.title}</h6>
+                            <small class="text-muted">Estimated: ${estimatedDays} days starting ${startDate.toLocaleDateString()}</small>
+                        </div>
+                        <div class="card-body">
+                            <ul class="list-unstyled mb-0">
+            `;
+
+            phaseControls.forEach(card => {
+                const controlId = card.value;
+                const title = card.closest('.best-practice-card').querySelector('.card-title').textContent;
+                roadmapHTML += `<li><i class="fas fa-check-circle text-success me-2"></i>${controlId}: ${title}</li>`;
+            });
+
+            roadmapHTML += `
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+    });
+
+    roadmapHTML += '</div>';
+    container.innerHTML = roadmapHTML;
+}
+
+// Add checkboxes to control cards
+document.addEventListener('DOMContentLoaded', function() {
+    const cards = document.querySelectorAll('.best-practice-card');
+    cards.forEach(card => {
+        const header = card.querySelector('.card-header');
+        const controlId = card.querySelector('.badge.bg-primary').textContent;
+
+        const checkbox = document.createElement('input');
+        checkbox.type = 'checkbox';
+        checkbox.className = 'form-check-input me-2';
+        checkbox.value = controlId;
+        checkbox.id = `control-${controlId}`;
+
+        const label = document.createElement('label');
+        label.className = 'form-check-label';
+        label.htmlFor = `control-${controlId}`;
+        label.textContent = 'Select';
+
+        header.appendChild(checkbox);
+        header.appendChild(label);
+    });
+});
+</script>
+
+<style>
+.best-practice-card {
+    transition: all 0.2s ease-in-out;
+}
+
+.best-practice-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
+}
+
+.implementation-guide pre {
+    font-size: 0.875rem;
+    background-color: #f8f9fa;
+    padding: 0.5rem;
+    border-radius: 0.25rem;
+    white-space: pre-wrap;
+}
+
+.timeline {
+    position: relative;
+    padding-left: 2rem;
+}
+
+.timeline::before {
+    content: '';
+    position: absolute;
+    left: 0.5rem;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background-color: #dee2e6;
+}
+
+.timeline-item {
+    position: relative;
+    margin-bottom: 2rem;
+}
+
+.timeline-item::before {
+    content: '';
+    position: absolute;
+    left: -1.75rem;
+    top: 0.25rem;
+    width: 0.75rem;
+    height: 0.75rem;
+    border-radius: 50%;
+    background-color: #007bff;
+    border: 2px solid white;
+}
+</style>
+{% endblock %}
